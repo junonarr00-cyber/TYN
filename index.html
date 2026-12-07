@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <div id="stars-bg"></div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="screen active">
+  <div class="cosmic-box auth-card">
+    <h1 class="glow-title">COSMIC MIND</h1>
+    <p class="subtitle">Your Universe of Thoughts & Goals</p>
+    
+    <div class="auth-tabs">
+      <button id="tab-login" class="active" onclick="switchAuthTab('login')">Login</button>
+      <button id="tab-register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <form id="auth-form" onsubmit="handleAuth(event)">
+      <input type="text" id="username" placeholder="Username" required autocomplete="off">
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit" id="auth-submit-btn" class="primary-btn">Enter Universe</button>
+    </form>
+    <p id="auth-error" class="error-msg"></p>
+  </div>
+</div>
+
+<!-- MAIN HUB (CLOUDS) -->
+<div id="hub-screen" class="screen">
+  <header class="top-bar">
+    <div class="top-user-pill" onclick="openSection('profile')">
+      <img id="hub-mini-avatar" class="mini-avatar" src="" alt="" style="display:none;">
+      <span id="welcome-user">Explorer</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="clouds-container">
+    <div class="cloud-bubble" onclick="openSection('profile')">
+      <span class="icon">👩‍🚀</span>
+      <h2>Profile</h2>
+      <p>Avatar, banner, wall & besties</p>
+    </div>
+
+    <div class="cloud-bubble" onclick="openSection('blog')">
+      <span class="icon">🌌</span>
+      <h2>Blog</h2>
+      <p>Posts, photos, GIFs & videos</p>
+    </div>
+
+    <div class="cloud-bubble" onclick="openSection('friends')">
+      <span class="icon">💬</span>
+      <h2>Friends <span id="hub-req-badge" class="req-badge" style="display:none;">0</span></h2>
+      <p>Requests, chat & bubbles</p>
+    </div>
+
+    <div class="cloud-bubble" onclick="openSection('calendar')">
+      <span class="icon">📅</span>
+      <h2>Calendar</h2>
+      <p>Track days & daily thoughts</p>
+    </div>
+
+    <div class="cloud-bubble" onclick="openSection('thoughts')">
+      <span class="icon">💭</span>
+      <h2>Thoughts</h2>
+      <p>Capture fleeting stardust</p>
+    </div>
+
+    <div class="cloud-bubble" onclick="openSection('goals')">
+      <span class="icon">🏝️</span>
+      <h2>Goals</h2>
+      <p>Islands & floating dreams</p>
+    </div>
+
+    <div class="cloud-bubble" onclick="openSection('achievements')">
+      <span class="icon">🏆</span>
+      <h2>Achievements</h2>
+      <p>Completed milestones</p>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE SECTION -->
+<div id="profile-screen" class="screen">
+  <button class="back-btn" onclick="goHome()">← Back to Clouds</button>
+  <div class="cosmic-box wide-box profile-box">
+    
+    <div class="profile-banner" id="profile-banner-preview">
+      <label class="upload-badge banner-upload">
+        🖼️ Change Banner (IMG / GIF)
+        <input type="file" accept="image/*" hidden onchange="handleImageUpload(event, 'banner')">
+      </label>
+    </div>
+
+    <div class="profile-header-row">
+      <div class="avatar-wrapper">
+        <img id="profile-avatar-preview" class="profile-avatar" src="" alt="Avatar">
+        <label class="upload-badge avatar-upload" title="Upload Avatar (IMG / GIF)">
+          📷
+          <input type="file" accept="image/*" hidden onchange="handleImageUpload(event, 'avatar')">
+        </label>
+      </div>
+      
+        <h2 id="profile-display-name">Explorer</h2>
+        <span id="profile-pronouns-badge" class="pronouns-pill">no pronouns set</span>
+      </div>
+    </div>
+
+    <div class="friend-stats-row">
+      <div class="stat-pill"><strong id="prof-friends-count">0</strong><span>Friends</span></div>
+      <div class="stat-pill"><strong id="prof-goals-count">0</strong><span>Active Goals</span></div>
+      <div class="stat-pill"><strong id="prof-ach-count">0</strong><span>Achievements</span></div>
+      <div class="stat-pill"><strong id="prof-thoughts-count">0</strong><span>Thoughts</span></div>
+    </div>
+
+    <div class="profile-edit-form">
+      <label class="field-label">Pronouns</label>
+      <input type="text" id="profile-pronouns-input" placeholder="e.g. she/her, he/him, they/them...">
+
+      <label class="field-label">Bio / Description</label>
+      <textarea id="profile-bio-input" rows="2" placeholder="Tell the universe about yourself..."></textarea>
+
+      <button class="primary-btn" onclick="saveProfileDetails()">Save Profile</button>
+      <p id="profile-save-msg" class="feedback-msg success" style="margin-top:8px;"></p>
+
+      <div class="profile-sub-section">
+        <h3 class="section-sub">⭐ Best Friends</h3>
+        <div class="input-group" style="margin: 8px 0;">
+          <select id="best-friend-select" class="cosmic-select">
+            <option value="">Select a friend to add...</option>
+          </select>
+          <button type="button" class="primary-btn" style="width:auto;" onclick="addBestFriend()">+ Add Bestie</button>
+        </div>
+        <div id="my-best-friends-grid" class="best-friends-grid"></div>
+      </div>
+
+      <div class="profile-sub-section">
+        <h3 class="section-sub">📝 Profile Wall (Messages from Explorers)</h3>
+        <div class="input-group" style="margin: 8px 0;">
+          <input type="text" id="my-wall-input" placeholder="Leave a note on your wall..." onkeypress="if(event.key==='Enter') postToWall(currentUser, 'my-wall-input')">
+          <button type="button" class="primary-btn" style="width:auto;" onclick="postToWall(currentUser, 'my-wall-input')">Post</button>
+        </div>
+        <div id="my-profile-wall-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOG SECTION -->
+<div id="blog-screen" class="screen">
+  <button class="back-btn" onclick="goHome()">← Back to Clouds</button>
+  <div class="cosmic-box wide-box">
+    <h2>🌌 Cosmic Blog</h2>
+    <p class="subtitle">Share posts, photos, GIFs or videos with the universe</p>
+
+    <div class="blog-composer">
+      <textarea id="blog-text-input" rows="3" placeholder="What's happening in your galaxy?"></textarea>
+      <input type="text" id="blog-video-url" placeholder="Optional website or video link (https://...)">
+      
+      <div class="blog-composer-actions">
+        <label class="upload-badge">
+          📎 Attach Photo / GIF / Video
+          <input type="file" id="blog-file-input" accept="image/*,video/*" hidden onchange="previewBlogMedia(event)">
+        </label>
+        <button class="primary-btn" style="width:auto;" onclick="publishBlogPost()">Publish 🚀</button>
+      </div>
+      <div id="blog-media-preview-box" class="blog-media-preview"></div>
+    </div>
+
+    <div id="blog-feed-list" class="blog-feed-list"></div>
+  </div>
+</div>
+<!-- FRIENDS & CHAT SECTION -->
+<div id="friends-screen" class="screen">
+  <button class="back-btn" onclick="goHome()">← Back to Clouds</button>
+  <div class="cosmic-box wide-box">
+    <h2>💬 Cosmic Friends & Chat</h2>
+    <p class="subtitle">Send a friend request by exact username</p>
+
+    <div class="input-group">
+      <input type="text" id="friend-username-input" placeholder="Enter explorer's username..." onkeypress="if(event.key==='Enter') sendFriendRequest()">
+      <button class="primary-btn" onclick="sendFriendRequest()">+ Send Request</button>
+    </div>
+    <p id="friend-msg" class="feedback-msg"></p>
+
+    <div id="incoming-requests-section" style="display:none; margin-bottom: 20px;">
+      <h3 class="section-sub">📩 Incoming Friend Requests</h3>
+      <div id="incoming-requests-list"></div>
+    </div>
+
+    <h3 class="section-sub">🪐 Your Friends</h3>
+    <div id="friends-list" class="friends-list"></div>
+  </div>
+</div>
+
+<!-- DIRECT CHAT SCREEN -->
+<div id="chat-screen" class="screen">
+  <button class="back-btn" onclick="openSection('friends')">← Back to Friends</button>
+  <div class="cosmic-box wide-box chat-box" id="chat-box-container">
+    
+    <div id="chat-bubbles-layer" class="chat-bubbles-layer"></div>
+
+    <div class="chat-header" style="cursor:pointer; position:relative; z-index:5;" onclick="openPublicProfile(activeChatPartner)" title="Click to view profile">
+      <img id="chat-partner-avatar" class="mini-avatar" src="" alt="">
+      <div>
+        <h3 id="chat-partner-name">Explorer</h3>
+        <small id="chat-partner-pronouns" class="thought-date">Click to view profile</small>
+      </div>
+    </div>
+
+    <div class="chat-bubble-creator" style="position:relative; z-index:5;">
+      <input type="text" id="chat-floating-bubble-input" placeholder="🫧 Write on a floating bubble (click bubbles to pop them!)..." onkeypress="if(event.key==='Enter') addChatFloatingBubble()">
+      <button type="button" class="bubble-add-btn" onclick="addChatFloatingBubble()">+ 🫧 Bubble</button>
+    </div>
+
+    <div id="chat-messages-area" class="chat-messages-area" style="position:relative; z-index:2;"></div>
+
+    <input type="file" id="chat-media-input" accept="image/*,video/*" style="display:none;" onchange="sendChatMedia(event)">
+
+    <div class="chat-input-bar" style="position:relative; z-index:5;">
+      <button type="button" class="chat-tool-btn" title="Send Photo, GIF or Video" onclick="triggerChatMediaPicker()">📎</button>
+      <button type="button" id="chat-mic-btn" class="chat-tool-btn" title="Record Voice Message" onclick="toggleVoiceRecording()">🎤</button>
+      <input type="text" id="chat-message-input" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+      <button type="button" class="primary-btn" style="width:auto;" onclick="sendChatMessage()">Send 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLIC USER PROFILE MODAL -->
+<div id="public-profile-modal" class="modal">
+  <div class="cosmic-box modal-card profile-box" style="max-width:500px; max-height:88vh; overflow-y:auto;">
+    <span class="close-modal" style="z-index:20; background:rgba(12,10,32,0.8); border-radius:50%; width:32px; height:32px; line-height:30px;" onclick="closePublicProfile()">×</span>
+    <div class="profile-banner" id="pub-banner" style="height:130px;"></div>
+    <div class="profile-header-row" style="margin-top:-40px;">
+      <img id="pub-avatar" class="profile-avatar" style="width:82px; height:82px;" src="" alt="Avatar">
+      
+        <h2 id="pub-username">Explorer</h2>
+        <span id="pub-pronouns" class="pronouns-pill"></span>
+      </div>
+    </div>
+    <div style="padding: 14px 24px 20px; text-align:left;">
+      <p id="pub-bio" class="subtitle" style="margin-bottom:14px; color:#e0d7ff;"></p>
+      <div class="friend-stats-row" style="margin:10px 0 14px;">
+        <div class="stat-pill"><strong id="pub-friends-count">0</strong><span>Friends</span></div>
+        <div class="stat-pill"><strong id="pub-ach-count">0</strong><span>Achievements</span></div>
+      </div>
+      <div id="pub-action-area" style="margin-bottom:16px;"></div>
+
+      <div id="pub-besties-section" style="display:none; margin-bottom:16px;">
+        <h4 class="section-sub" style="font-size:0.9rem;">⭐ Best Friends</h4>
+        <div id="pub-besties-grid" class="best-friends-grid"></div>
+      </div>
+
+      <div class="profile-sub-section">
+        <h4 class="section-sub" style="font-size:0.9rem;">📝 Profile Wall</h4>
+        <div class="input-group" style="margin: 8px 0;">
+          <input type="text" id="pub-wall-input" placeholder="Write something on their profile..." onkeypress="if(event.key==='Enter') postToWall(viewedPublicUser, 'pub-wall-input')">
+          <button type="button" class="primary-btn" style="width:auto;" onclick="postToWall(viewedPublicUser, 'pub-wall-input')">Post</button>
+        </div>
+        <div id="pub-wall-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR SECTION -->
+<div id="calendar-screen" class="screen">
+  <button class="back-btn" onclick="goHome()">← Back to Clouds</button>
+  <div class="cosmic-box wide-box">
+    <div class="calendar-header">
+      <button onclick="changeMonth(-1)">◀</button>
+      <h2 id="calendar-month-year">Month Year</h2>
+      <button onclick="changeMonth(1)">▶</button>
+    </div>
+    <div class="weekdays">
+      <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+    </div>
+    <div id="calendar-grid" class="calendar-grid"></div>
+    
+    <div id="day-thoughts-panel" class="day-panel">
+      <h3 id="selected-date-title">Select a day to view thoughts</h3>
+      <div id="day-thoughts-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- THOUGHTS SECTION -->
+<div id="thoughts-screen" class="screen">
+  <button class="back-btn" onclick="goHome()">← Back to Clouds</button>
+  <div class="cosmic-box wide-box">
+    <h2>Cosmic Thoughts</h2>
+    <div class="input-group">
+      <input type="text" id="thought-input" placeholder="Write a new thought..." onkeypress="if(event.key==='Enter') addThought()">
+      <button class="primary-btn" onclick="addThought()">Add</button>
+    </div>
+    <div id="thoughts-list" class="thoughts-list"></div>
+  </div>
+</div>
+
+<!-- GOALS (ISLANDS) SECTION -->
+<div id="goals-screen" class="screen">
+  <button class="back-btn" onclick="goHome()">← Back to Clouds</button>
+  <div class="cosmic-box wide-box">
+    <h2>Goal Islands</h2>
+    
+    <div class="search-wrapper">
+      <input type="text" id="global-goal-search" placeholder="🔍 Search goals across all islands..." oninput="searchAllGoals()">
+      <div id="search-results" class="search-results"></div>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="island-name-input" placeholder="New Island Name..." onkeypress="if(event.key==='Enter') createIsland()">
+      <button class="primary-btn" onclick="createIsland()">Create Island</button>
+    </div>
+
+    <div id="islands-grid" class="islands-grid"></div>
+  </div>
+</div>
+
+<!-- SINGLE ISLAND VIEW -->
+<div id="island-detail-screen" class="screen">
+  <div class="island-top-controls">
+    <button class="back-btn" onclick="openSection('goals')">← Back to Islands</button>
+    <h2 id="current-island-title">Island Name</h2>
+    <div class="input-group compact">
+      <input type="text" id="bubble-goal-input" placeholder="New goal bubble..." onkeypress="if(event.key==='Enter') addGoalBubble()">
+      <button class="primary-btn" onclick="addGoalBubble()">+ Bubble</button>
+    </div>
+  </div>
+  <div id="island-arena" class="island-arena"></div>
+</div>
+
+<!-- BUBBLE MODAL -->
+<div id="bubble-modal" class="modal">
+  <div class="cosmic-box modal-card">
+    <span class="close-modal" onclick="closeBubbleModal()">×</span>
+    <h2 id="modal-goal-title">Goal Name</h2>
+    <p class="meta-text">Created: <span id="modal-goal-date"></span></p>
+    <div class="age-box">
+      <p>Age of this goal:</p>
+      <strong id="modal-goal-age">0y 0m 0d 0h 0m</strong>
+    </div>
+    <div class="modal-actions">
+      <button class="complete-btn" onclick="completeCurrentGoal()">✨ Mark as Fulfilled</button>
+      <button class="delete-btn" onclick="deleteCurrentGoal()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENTS SECTION -->
+<div id="achievements-screen" class="screen">
+  <button class="back-btn" onclick="goHome()">← Back to Clouds</button>
+  <div class="cosmic-box wide-box">
+    <h2>🏆 Cosmic Achievements</h2>
+    <div id="achievements-list" class="achievements-list"></div>
+  </div>
+</div>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
